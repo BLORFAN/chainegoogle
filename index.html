@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contrôle Noté - Chaîne d'Énergie et d'Information</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        .answer-space, .student-select, .password-input {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .auth-screen {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-screen h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+        
+        .student-select, .password-input {
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 250px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .student-info {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .student-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .student-info td {
+            padding: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .exercise {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .exercise h3 {
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .image-box {
+            display: inline-block;
+            padding: 15px;
+            margin: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            min-width: 250px;
+        }
+        
+        .image-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--dark);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        
+        .question {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: var(--light);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .answer-space {
+            min-height: 80px;
+            border: 1px dashed #95a5a6;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fcfcfc;
+        }
+        
+        .correction {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--secondary);
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .correction h4 {
+            color: #27ae60;
+            margin-top: 0;
+        }
+        
+        .teacher-controls {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .security-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 24px;
+            display: none;
+        }
+        
+        .results {
+            display: none;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        
+        .results h2 {
+            color: var(--dark);
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--secondary);
+        }
+        
+        .similarity-results {
+            margin-top: 20px;
+        }
+        
+        .similarity-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: var(--light);
+        }
+        
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--dark);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 100;
+            display: none;
+        }
+        
+        .submit-section {
+            text-align: center;
+            margin: 30px 0;
+            display: none;
+        }
+        
+        .already-completed {
+            display: none;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-result {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .question-title {
+            font-weight: bold;
+        }
+        
+        .question-score {
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .warning-message {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">Temps: 60:00</div>
+    
+    <div class="security-overlay" id="securityOverlay">
+        <div>TENTATIVE DE COPIE DÉTECTÉE - CONTROLE INTERROMPU</div>
+    </div>
+    
+    <div class="header">
+        <h1>Contrôle Noté - Chaîne d'Énergie et d'Information</h1>
+        <p>Lycée ORT - Préparé par Dr A. BLORFAN - 2025/2026</p>
+    </div>
+
+    <div class="already-completed" id="alreadyCompleted">
+        <h2>⚠️ Contrôle déjà effectué</h2>
+        <div class="warning-message">
+            <p><strong>La répétition de ce contrôle est impossible sans autorisation de l'enseignant.</strong></p>
+            <p>Vous avez déjà passé ce contrôle. Pour le repasser, vous devez obtenir l'autorisation de votre professeur.</p>
+        </div>
+        
+        <div class="student-info">
+            <table>
+                <tr>
+                    <td width="30%"><strong>Nom :</strong></td>
+                    <td width="70%" id="completedStudentName">_________________________________________</td>
+                </tr>
+                <tr>
+                    <td><strong>Note précédente :</strong></td>
+                    <td id="previousScore">_________________________________________</td>
+                </tr>
+                <tr>
+                    <td><strong>Date de passage :</strong></td>
+                    <td id="previousDate">_________________________________________</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="warning-message">
+            <p>Si votre professeur vous a autorisé à refaire le contrôle, veuillez saisir le code d'autorisation :</p>
+            <input type="password" id="resetPassword" class="password-input" placeholder="Code d'autorisation professeur">
+            <br>
+            <button id="resetControl" class="btn btn-warning">Autoriser un nouveau contrôle</button>
+        </div>
+    </div>
+
+    <div class="auth-screen" id="authScreen">
+        <h2>Authentification Élève</h2>
+        <p>Veuillez sélectionner votre nom dans la liste et saisir votre code personnel :</p>
+        
+        <select class="student-select" id="studentSelect">
+            <option value="">-- Sélectionnez votre nom --</option>
+            <option value="ARFAOUI Adam">ARFAOUI Adam</option>
+            <option value="BEN_AMAR Rayan">BEN_AMAR Rayan</option>
+            <option value="BOUSLAH Iness">BOUSLAH Iness</option>
+            <option value="CAMPAGNE Simon">CAMPAGNE Simon</option>
+            <option value="EBERLE Marie">EBERLE Marie</option>
+            <option value="HANOTAUX Jean">HANOTAUX Jean</option>
+            <option value="HUMILIER Etienne">HUMILIER Etienne</option>
+            <option value="LEHN Axel">LEHN Axel</option>
+            <option value="LICHOLETOV Michael">LICHOLETOV Michael</option>
+            <option value="NOTTALE Louis">NOTTALE Louis</option>
+            <option value="OBERLE Alexandre">OBERLE Alexandre</option>
+            <option value="TRENDEL Paul">TRENDEL Paul</option>
+        </select>
+        <br>
+        <input type="password" id="studentPassword" class="password-input" placeholder="Votre code personnel">
+        <br>
+        <button id="startControl" class="btn">Commencer le contrôle</button>
+    </div>
+
+    <div class="student-info" id="studentInfo">
+        <table>
+            <tr>
+                <td width="30%"><strong>Nom :</strong></td>
+                <td width="70%" id="studentName">_________________________________________</td>
+            </tr>
+            <tr>
+                <td><strong>Prénom :</strong></td>
+                <td id="studentFirstName">_________________________________________</td>
+            </tr>
+            <tr>
+                <td><strong>Classe :</strong></td>
+                <td>STI2D</td>
+            </tr>
+            <tr>
+                <td><strong>Date :</strong></td>
+                <td id="currentDate">_________________________________________</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="teacher-controls" id="teacherControls">
+        <h3>Accès professeur STI2D</h3>
+        <p>Pour afficher les corrections, veuillez saisir le mot de passe :</p>
+        <input type="password" id="teacherPassword" class="password-input" placeholder="Mot de passe professeur">
+        <button id="showCorrections" class="btn btn-success">Afficher les corrections</button>
+        <button id="hideCorrections" class="btn" style="display:none;">Masquer les corrections</button>
+    </div>
+
+    <div class="exercise" id="exercise1">
+        <h3>Exercice 1 : Les fonctions de la chaîne d'énergie</h3>
+        
+        <div class="image-container">
+            <div class="image-box">
+                <div class="image-title">Chaîne d'énergie</div>
+                <ul>
+                    <li>alimenter</li>
+                    <li>stocker</li>
+                    <li>distribuer</li>
+                    <li>convertir</li>
+                    <li>transmettre</li>
+                    <li>Action attendue</li>
+                </ul>
+                <div>Exemples :</div>
+                <ul>
+                    <li>Prise électrique, chargeur, pile, panneau solaire...</li>
+                    <li>Réservoir, cuve, batterie, accumulateur...</li>
+                    <li>Thermostat, arrêt automatique, carburateur, électrovanne</li>
+                    <li>Moteur, vérin, ampoules, dynamo, buzzer, résistance chauffante</li>
+                    <li>Chaîne, courroie, engrenages, Tuyaux...</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 1.1 :</strong> Pour chaque fonction de la chaîne d'énergie, donnez une définition précise et un exemple d'application.</p>
+            <div class="answer-space" contenteditable="true" id="answer1_1"></div>
+            <div class="correction" id="correction1_1">
+                <h4>Correction 1.1 :</h4>
+                <ul>
+                    <li><strong>Alimenter :</strong> Apporter l'énergie nécessaire au système. Exemple : une prise électrique alimente un appareil en énergie électrique.</li>
+                    <li><strong>Stocker :</strong> Conserver l'énergie pour une utilisation ultérieure. Exemple : une batterie stocke l'énergie électrique.</li>
+                    <li><strong>Distribuer :</strong> Commander, contrôler et répartir la quantité d'énergie nécessaire. Exemple : un thermostat distribue l'énergie de chauffage selon la température souhaitée.</li>
+                    <li><strong>Convertir :</strong> Transformer une énergie en une autre nécessaire à l'effet attendu. Exemple : un moteur convertit l'énergie électrique en énergie mécanique.</li>
+                    <li><strong>Transmettre :</strong> Transporter l'énergie d'un lieu à un autre. Exemple : des engrenages transmettent l'énergie mécanique entre deux arbres.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 1.2 :</strong> Expliquez la différence entre "convertir" et "transmettre" l'énergie, en donnant un exemple pour chaque cas.</p>
+            <div class="answer-space" contenteditable="true" id="answer1_2"></div>
+            <div class="correction" id="correction1_2">
+                <h4>Correction 1.2 :</h4>
+                <p><strong>Convertir</strong> implique un changement de forme d'énergie (ex: électrique → mécanique), tandis que <strong>transmettre</strong> implique un déplacement de l'énergie sans changement de forme.</p>
+                <p><strong>Exemple convertir :</strong> Une ampoule convertit l'énergie électrique en énergie lumineuse.</p>
+                <p><strong>Exemple transmettre :</strong> Une courroie transmet l'énergie mécanique d'une poulie à une autre.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise" id="exercise2">
+        <h3>Exercice 2 : Chaîne d'énergie d'un véhicule</h3>
+        
+        <div class="image-container">
+            <div class="image-box">
+                <div class="image-title">Énergie fossile - Véhicule</div>
+                <ul>
+                    <li><strong>Énergie fossile</strong> → Réservoir</li>
+                    <li><strong>Énergie fossile</strong> → carburateur</li>
+                    <li><strong>Commande</strong> → distribuer</li>
+                    <li><strong>Énergie fossile</strong> → convertir</li>
+                    <li><strong>Énergie mécanique</strong> → transmettre</li>
+                    <li><strong>Chaîne</strong> → énergie mécanique</li>
+                    <li><strong>Le véhicule se déplace</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 2.1 :</strong> Décrivez le parcours de l'énergie dans ce système, en identifiant clairement chaque étape de la chaîne d'énergie.</p>
+            <div class="answer-space" contenteditable="true" id="answer2_1"></div>
+            <div class="correction" id="correction2_1">
+                <h4>Correction 2.1 :</h4>
+                <ol>
+                    <li><strong>Alimenter :</strong> L'énergie fossile (essence) est fournie au système.</li>
+                    <li><strong>Stocker :</strong> L'essence est stockée dans le réservoir.</li>
+                    <li><strong>Distribuer :</strong> Le carburateur dose et mélange l'essence avec l'air.</li>
+                    <li><strong>Convertir :</strong> Le moteur transforme l'énergie chimique de l'essence en énergie mécanique.</li>
+                    <li><strong>Transmettre :</strong> La chaîne transmet l'énergie mécanique du moteur aux roues.</li>
+                    <li><strong>Action :</strong> Le véhicule se déplace.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 2.2 :</strong> Quels sont les avantages et inconvénients de l'utilisation d'énergie fossile dans ce type de système ?</p>
+            <div class="answer-space" contenteditable="true" id="answer2_2"></div>
+            <div class="correction" id="correction2_2">
+                <h4>Correction 2.2 :</h4>
+                <p><strong>Avantages :</strong></p>
+                <ul>
+                    <li>Fort pouvoir énergétique (densité énergétique élevée)</li>
+                    <li>Facile à stocker et transporter</li>
+                    <li>Infrastructure de distribution bien développée</li>
+                </ul>
+                <p><strong>Inconvénients :</strong></p>
+                <ul>
+                    <li>Émissions de gaz à effet de serre et pollution</li>
+                    <li>Ressource limitée et non renouvelable</li>
+                    <li>Dépendance géopolitique</li>
+                    <li>Coût fluctuant</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise" id="exercise3">
+        <h3>Exercice 3 : Chaîne d'énergie d'une lampe à dynamo</h3>
+        
+        <div class="image-container">
+            <div class="image-box">
+                <div class="image-title">Energie mécanique - Lampe à dynamo</div>
+                <ul>
+                    <li>convertir → manivelle</li>
+                    <li>énergie mécanique → transmettre → engrenages</li>
+                    <li>énergie mécanique → convertir → dynamo</li>
+                    <li>énergie électrique → stocker → batterie</li>
+                    <li>énergie électrique → convertir → ampoule</li>
+                    <li>énergie lumineuse → La lampe éclaire</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 3.1 :</strong> Tracez le schéma fonctionnel de cette chaîne d'énergie en indiquant clairement les conversions d'énergie qui ont lieu.</p>
+            <div class="answer-space" contenteditable="true" id="answer3_1"></div>
+            <div class="correction" id="correction3_1">
+                <h4>Correction 3.1 :</h4>
+                <p>Schéma fonctionnel :</p>
+                <p>Énergie musculaire → [Convertir: Manivelle] → Énergie mécanique → [Transmettre: Engrenages] → Énergie mécanique → [Convertir: Dynamo] → Énergie électrique → [Stocker: Batterie] → Énergie électrique → [Convertir: Ampoule] → Énergie lumineuse</p>
+                <p><strong>Conversions :</strong></p>
+                <ul>
+                    <li>Manivelle : Énergie musculaire → Énergie mécanique</li>
+                    <li>Dynamo : Énergie mécanique → Énergie électrique</li>
+                    <li>Ampoule : Énergie électrique → Énergie lumineuse</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 3.2 :</strong> Comparez cette chaîne d'énergie avec celle d'un véhicule à essence. Quelles sont les principales différences ?</p>
+            <div class="answer-space" contenteditable="true" id="answer3_2"></div>
+            <div class="correction" id="correction3_2">
+                <h4>Correction 3.2 :</h4>
+                <p><strong>Différences principales :</strong></p>
+                <ul>
+                    <li><strong>Source d'énergie :</strong> La lampe utilise l'énergie musculaire (renouvelable) tandis que le véhicule utilise des énergies fossiles (non renouvelables).</li>
+                    <li><strong>Stockage intermédiaire :</strong> La lampe utilise une batterie pour stocker l'énergie électrique, tandis que le véhicule stocke l'essence dans un réservoir.</li>
+                    <li><strong>Conversion principale :</strong> La lampe convertit l'énergie mécanique en électrique (dynamo), tandis que le véhicule convertit l'énergie chimique en mécanique (moteur).</li>
+                    <li><strong>Impact environnemental :</strong> La lampe a un impact environnemental faible, contrairement au véhicule.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise" id="exercise4">
+        <h3>Exercice 4 : Composants de distribution</h3>
+        
+        <div class="image-container">
+            <div class="image-box">
+                <div class="image-title">Composants de distribution</div>
+                <p>relais</p>
+                <p>carburateur</p>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 4.1 :</strong> Expliquez le rôle de chacun de ces composants dans une chaîne d'énergie et donnez un exemple de système où on les trouve.</p>
+            <div class="answer-space" contenteditable="true" id="answer4_1"></div>
+            <div class="correction" id="correction4_1">
+                <h4>Correction 4.1 :</h4>
+                <p><strong>Relais :</strong> Composant électromécanique qui permet de commander un circuit électrique de puissance à partir d'un circuit de commande faible puissance. <strong>Exemple :</strong> Dans un système d'éclairage automobile, un relais permet de commander les phares avec un faible courant depuis le commutateur.</p>
+                <p><strong>Carburateur :</strong> Composant qui assure le mélange air-carburant dans les moteurs à essence. <strong>Exemple :</strong> Dans un moteur de tondeuse à gazon, le carburateur dose et mélange l'essence avec l'air avant son admission dans le cylindre.</p>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 4.2 :</strong> Proposez deux autres composants qui pourraient assurer une fonction de distribution dans une chaîne d'énergie et justifiez votre choix.</p>
+            <div class="answer-space" contenteditable="true" id="answer4_2"></div>
+            <div class="correction" id="correction4_2">
+                <h4>Correction 4.2 :</h4>
+                <p><strong>1. Électrovanne :</strong> Permet de contrôler le débit d'un fluide (liquide ou gaz) par une commande électrique. Utilisée dans les systèmes d'irrigation automatique pour distribuer l'eau aux différentes zones.</p>
+                <p><strong>2. Régulateur de tension :</strong> Stabilise et distribue une tension constante à différents composants électroniques. Utilisé dans les alimentations d'ordinateurs pour fournir des tensions stables aux différents circuits.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise" id="exercise5">
+        <h3>Exercice 5 : Synthèse</h3>
+        
+        <div class="question">
+            <p><strong>Question 5.1 :</strong> Expliquez la différence fondamentale entre une chaîne d'énergie et une chaîne d'information. Donnez un exemple concret pour illustrer votre réponse.</p>
+            <div class="answer-space" contenteditable="true" id="answer5_1"></div>
+            <div class="correction" id="correction5_1">
+                <h4>Correction 5.1 :</h4>
+                <p><strong>Chaîne d'énergie :</strong> Gère les flux d'énergie (alimenter, stocker, convertir, transmettre). Elle "exécute" l'action.</p>
+                <p><strong>Chaîne d'information :</strong> Gère les flux d'informations (acquérir, traiter, communiquer). Elle "décide" des actions à réaliser.</p>
+                <p><strong>Exemple concret :</strong> Dans un système de chauffage automatique :</p>
+                <ul>
+                    <li>La chaîne d'information (thermostat, capteurs, unité de contrôle) mesure la température et décide quand allumer/éteindre le chauffage.</li>
+                    <li>La chaîne d'énergie (chaudière, circulateur, radiateurs) produit et distribue la chaleur.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <p><strong>Question 5.2 :</strong> Concevez la chaîne d'énergie complète d'un système de votre choix (autre que ceux présentés dans ce contrôle). Décrivez chaque étape et justifiez vos choix.</p>
+            <div class="answer-space" contenteditable="true" id="answer5_2"></div>
+            <div class="correction" id="correction5_2">
+                <h4>Correction 5.2 :</h4>
+                <p><strong>Système choisi : Vélo électrique</strong></p>
+                <ol>
+                    <li><strong>Alimenter :</strong> Prise électrique → Chargeur. Justification : L'énergie électrique du réseau est nécessaire pour recharger la batterie.</li>
+                    <li><strong>Stocker :</strong> Batterie lithium-ion. Justification : Stocke l'énergie électrique pour une utilisation mobile.</li>
+                    <li><strong>Distribuer :</strong> Contrôleur électronique. Justification : Gère la puissance délivrée au moteur selon la demande du cycliste.</li>
+                    <li><strong>Convertir :</strong> Moteur électrique. Justification : Transforme l'énergie électrique en énergie mécanique pour assister le pédalage.</li>
+                    <li><strong>Transmettre :</strong> Transmission (chaîne, pignons). Justification : Transmet l'énergie mécanique du moteur et du pédalier à la roue arrière.</li>
+                    <li><strong>Action :</strong> Déplacement du vélo. Justification : Résultat final de la chaîne d'énergie.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-section" id="submitSection">
+        <button id="validateControl" class="btn btn-success">Valider le contrôle</button>
+    </div>
+
+    <div class="results" id="results">
+        <h2>Résultats du Contrôle</h2>
+        <div class="score" id="finalScore">Note: 0/20</div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        
+        <div id="detailedResults">
+            <!-- Les résultats détaillés seront ajoutés ici -->
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button id="saveResults" class="btn btn-success">Sauvegarder les résultats</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Contrôle noté - Lycée ORT - Dr A. BLORFAN - 2025/2026</p>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentStudent = '';
+        let startTime;
+        let timerInterval;
+        let answers = {};
+        let isSubmitted = false;
+        
+        // Codes élèves selon le tableau fourni
+        const studentCodes = {
+            "ARFAOUI Adam": "1001",
+            "BEN_AMAR Rayan": "1002",
+            "BOUSLAH Iness": "1003",
+            "CAMPAGNE Simon": "1004",
+            "EBERLE Marie": "1005",
+            "HANOTAUX Jean": "1006",
+            "HUMILIER Etienne": "1007",
+            "LEHN Axel": "1008",
+            "LICHOLETOV Michael": "1009",
+            "NOTTALE Louis": "1010",
+            "OBERLE Alexandre": "1011",
+            "TRENDEL Paul": "1012"
+        };
+        
+        // Poids des questions (sur 20 points au total)
+        const questionWeights = {
+            '1_1': 4,  // 4 points
+            '1_2': 3,  // 3 points
+            '2_1': 3,  // 3 points
+            '2_2': 2,  // 2 points
+            '3_1': 3,  // 3 points
+            '3_2': 2,  // 2 points
+            '4_1': 1.5, // 1.5 points
+            '4_2': 1.5, // 1.5 points
+            '5_1': 2,  // 2 points
+            '5_2': 2   // 2 points
+        };
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Définir la date actuelle
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fr-FR');
+            
+            // Événements d'authentification
+            document.getElementById('startControl').addEventListener('click', startControl);
+            document.getElementById('showCorrections').addEventListener('click', showCorrections);
+            document.getElementById('hideCorrections').addEventListener('click', hideCorrections);
+            document.getElementById('validateControl').addEventListener('click', validateControl);
+            document.getElementById('saveResults').addEventListener('click', saveResults);
+            document.getElementById('resetControl').addEventListener('click', resetControl);
+            
+            // Vérifier si l'élève a déjà passé le contrôle
+            checkIfAlreadyCompleted();
+            
+            // Sécurité - Désactiver le clic droit
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showSecurityAlert();
+            });
+            
+            // Sécurité - Détecter les raccourcis de copie
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+C, Ctrl+V, Ctrl+A, etc.
+                if (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'a' || e.key === 'x')) {
+                    e.preventDefault();
+                    showSecurityAlert();
+                }
+                
+                // Touche Impr écran
+                if (e.key === 'PrintScreen') {
+                    e.preventDefault();
+                    showSecurityAlert();
+                }
+            });
+            
+            // Sécurité - Détecter les tentatives de développement
+            document.addEventListener('keydown', function(e) {
+                // F12, Ctrl+Shift+I, Ctrl+Shift+J, etc.
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C'))) {
+                    e.preventDefault();
+                    showSecurityAlert();
+                }
+            });
+            
+            // Sauvegarder automatiquement les réponses toutes les 30 secondes
+            setInterval(saveAnswers, 30000);
+        });
+        
+        // Vérifier si l'élève a déjà passé le contrôle
+        function checkIfAlreadyCompleted() {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.addEventListener('change', function() {
+                const selectedStudent = this.value;
+                if (selectedStudent) {
+                    const previousResults = localStorage.getItem(`controlResults_${selectedStudent}`);
+                    if (previousResults) {
+                        // Afficher l'écran de contrôle déjà effectué
+                        document.getElementById('alreadyCompleted').style.display = 'block';
+                        document.getElementById('authScreen').style.display = 'none';
+                        
+                        // Remplir les informations du contrôle précédent
+                        const results = JSON.parse(previousResults);
+                        document.getElementById('completedStudentName').textContent = selectedStudent;
+                        document.getElementById('previousScore').textContent = results.score;
+                        document.getElementById('previousDate').textContent = results.date;
+                    } else {
+                        // Afficher l'écran d'authentification normal
+                        document.getElementById('alreadyCompleted').style.display = 'none';
+                        document.getElementById('authScreen').style.display = 'block';
+                    }
+                }
+            });
+        }
+        
+        // Réinitialiser le contrôle pour un élève
+        function resetControl() {
+            const password = document.getElementById('resetPassword').value;
+            const studentSelect = document.getElementById('studentSelect');
+            const selectedStudent = studentSelect.value;
+            
+            // Vérifier le mot de passe d'autorisation
+            if (password !== '15101971') {
+                alert('Code d\'autorisation incorrect. Veuillez contacter votre professeur.');
+                return;
+            }
+            
+            // Supprimer les résultats précédents
+            localStorage.removeItem(`controlResults_${selectedStudent}`);
+            localStorage.removeItem(`controlAnswers_${selectedStudent}`);
+            
+            alert('Autorisation accordée. Vous pouvez maintenant repasser le contrôle.');
+            
+            // Recharger la page pour permettre une nouvelle tentative
+            location.reload();
+        }
+        
+        // Démarrer le contrôle
+        function startControl() {
+            const studentSelect = document.getElementById('studentSelect');
+            const password = document.getElementById('studentPassword').value;
+            const selectedStudent = studentSelect.value;
+            
+            if (selectedStudent === '') {
+                alert('Veuillez sélectionner votre nom dans la liste.');
+                return;
+            }
+            
+            // Vérifier si l'élève a déjà passé le contrôle
+            const previousResults = localStorage.getItem(`controlResults_${selectedStudent}`);
+            if (previousResults) {
+                alert('Vous avez déjà passé ce contrôle. La répétition est impossible sans autorisation de l\'enseignant.');
+                document.getElementById('alreadyCompleted').style.display = 'block';
+                document.getElementById('authScreen').style.display = 'none';
+                
+                // Remplir les informations du contrôle précédent
+                const results = JSON.parse(previousResults);
+                document.getElementById('completedStudentName').textContent = selectedStudent;
+                document.getElementById('previousScore').textContent = results.score;
+                document.getElementById('previousDate').textContent = results.date;
+                return;
+            }
+            
+            // Vérifier le code de l'élève
+            if (password !== studentCodes[selectedStudent]) {
+                alert('Code d\'accès incorrect. Veuillez contacter votre professeur.');
+                return;
+            }
+            
+            currentStudent = selectedStudent;
+            document.getElementById('studentName').textContent = currentStudent;
+            
+            // Extraire le prénom pour l'affichage
+            const firstName = currentStudent.split(' ')[1] || '';
+            document.getElementById('studentFirstName').textContent = firstName;
+            
+            // Afficher les sections du contrôle
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('alreadyCompleted').style.display = 'none';
+            document.getElementById('studentInfo').style.display = 'block';
+            document.getElementById('teacherControls').style.display = 'block';
+            document.getElementById('exercise1').style.display = 'block';
+            document.getElementById('exercise2').style.display = 'block';
+            document.getElementById('exercise3').style.display = 'block';
+            document.getElementById('exercise4').style.display = 'block';
+            document.getElementById('exercise5').style.display = 'block';
+            document.getElementById('submitSection').style.display = 'block';
+            
+            // Démarrer le minuteur (60 minutes)
+            startTimer(60 * 60);
+            
+            // Charger les réponses sauvegardées s'il y en a
+            loadSavedAnswers();
+        }
+        
+        // Valider le contrôle
+        function validateControl() {
+            if (!confirm('Êtes-vous sûr de vouloir valider votre contrôle ? Cette action est irréversible.')) {
+                return;
+            }
+            
+            // Arrêter le minuteur
+            clearInterval(timerInterval);
+            document.getElementById('timer').style.display = 'none';
+            
+            // Sauvegarder les réponses une dernière fois
+            saveAnswers();
+            
+            // Désactiver l'édition
+            const answerSpaces = document.querySelectorAll('.answer-space');
+            answerSpaces.forEach(space => {
+                space.setAttribute('contenteditable', 'false');
+            });
+            
+            // Masquer le bouton de validation
+            document.getElementById('validateControl').style.display = 'none';
+            
+            // Calculer et afficher les résultats
+            calculateAndDisplayResults();
+            
+            alert('Votre contrôle a été validé avec succès. Vos résultats sont maintenant disponibles.');
+        }
+        
+        // Calculer et afficher les résultats
+        function calculateAndDisplayResults() {
+            // Calculer la similarité entre les réponses et les corrections
+            let totalScore = 0;
+            let maxScore = 20;
+            
+            // Pour chaque question, calculer la similarité
+            const detailedResults = document.getElementById('detailedResults');
+            detailedResults.innerHTML = '';
+            
+            // Question 1.1
+            const answer1_1 = document.getElementById('answer1_1').textContent;
+            const correction1_1 = document.getElementById('correction1_1').textContent;
+            const similarity1_1 = calculateSimilarity(answer1_1, correction1_1);
+            const score1_1 = similarity1_1 * questionWeights['1_1'];
+            totalScore += score1_1;
+            
+            addQuestionResult(detailedResults, '1.1', similarity1_1, score1_1, questionWeights['1_1']);
+            
+            // Question 1.2
+            const answer1_2 = document.getElementById('answer1_2').textContent;
+            const correction1_2 = document.getElementById('correction1_2').textContent;
+            const similarity1_2 = calculateSimilarity(answer1_2, correction1_2);
+            const score1_2 = similarity1_2 * questionWeights['1_2'];
+            totalScore += score1_2;
+            
+            addQuestionResult(detailedResults, '1.2', similarity1_2, score1_2, questionWeights['1_2']);
+            
+            // Question 2.1
+            const answer2_1 = document.getElementById('answer2_1').textContent;
+            const correction2_1 = document.getElementById('correction2_1').textContent;
+            const similarity2_1 = calculateSimilarity(answer2_1, correction2_1);
+            const score2_1 = similarity2_1 * questionWeights['2_1'];
+            totalScore += score2_1;
+            
+            addQuestionResult(detailedResults, '2.1', similarity2_1, score2_1, questionWeights['2_1']);
+            
+            // Question 2.2
+            const answer2_2 = document.getElementById('answer2_2').textContent;
+            const correction2_2 = document.getElementById('correction2_2').textContent;
+            const similarity2_2 = calculateSimilarity(answer2_2, correction2_2);
+            const score2_2 = similarity2_2 * questionWeights['2_2'];
+            totalScore += score2_2;
+            
+            addQuestionResult(detailedResults, '2.2', similarity2_2, score2_2, questionWeights['2_2']);
+            
+            // Question 3.1
+            const answer3_1 = document.getElementById('answer3_1').textContent;
+            const correction3_1 = document.getElementById('correction3_1').textContent;
+            const similarity3_1 = calculateSimilarity(answer3_1, correction3_1);
+            const score3_1 = similarity3_1 * questionWeights['3_1'];
+            totalScore += score3_1;
+            
+            addQuestionResult(detailedResults, '3.1', similarity3_1, score3_1, questionWeights['3_1']);
+            
+            // Question 3.2
+            const answer3_2 = document.getElementById('answer3_2').textContent;
+            const correction3_2 = document.getElementById('correction3_2').textContent;
+            const similarity3_2 = calculateSimilarity(answer3_2, correction3_2);
+            const score3_2 = similarity3_2 * questionWeights['3_2'];
+            totalScore += score3_2;
+            
+            addQuestionResult(detailedResults, '3.2', similarity3_2, score3_2, questionWeights['3_2']);
+            
+            // Question 4.1
+            const answer4_1 = document.getElementById('answer4_1').textContent;
+            const correction4_1 = document.getElementById('correction4_1').textContent;
+            const similarity4_1 = calculateSimilarity(answer4_1, correction4_1);
+            const score4_1 = similarity4_1 * questionWeights['4_1'];
+            totalScore += score4_1;
+            
+            addQuestionResult(detailedResults, '4.1', similarity4_1, score4_1, questionWeights['4_1']);
+            
+            // Question 4.2
+            const answer4_2 = document.getElementById('answer4_2').textContent;
+            const correction4_2 = document.getElementById('correction4_2').textContent;
+            const similarity4_2 = calculateSimilarity(answer4_2, correction4_2);
+            const score4_2 = similarity4_2 * questionWeights['4_2'];
+            totalScore += score4_2;
+            
+            addQuestionResult(detailedResults, '4.2', similarity4_2, score4_2, questionWeights['4_2']);
+            
+            // Question 5.1
+            const answer5_1 = document.getElementById('answer5_1').textContent;
+            const correction5_1 = document.getElementById('correction5_1').textContent;
+            const similarity5_1 = calculateSimilarity(answer5_1, correction5_1);
+            const score5_1 = similarity5_1 * questionWeights['5_1'];
+            totalScore += score5_1;
+            
+            addQuestionResult(detailedResults, '5.1', similarity5_1, score5_1, questionWeights['5_1']);
+            
+            // Question 5.2
+            const answer5_2 = document.getElementById('answer5_2').textContent;
+            const correction5_2 = document.getElementById('correction5_2').textContent;
+            const similarity5_2 = calculateSimilarity(answer5_2, correction5_2);
+            const score5_2 = similarity5_2 * questionWeights['5_2'];
+            totalScore += score5_2;
+            
+            addQuestionResult(detailedResults, '5.2', similarity5_2, score5_2, questionWeights['5_2']);
+            
+            // Afficher le score final
+            const finalScore = totalScore.toFixed(1);
+            document.getElementById('finalScore').textContent = `Note: ${finalScore}/20`;
+            
+            // Mettre à jour la barre de progression
+            const progressPercentage = (totalScore / maxScore) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+            
+            // Afficher la section des résultats
+            document.getElementById('results').style.display = 'block';
+            
+            // Enregistrer les résultats
+            saveResultsToStorage(finalScore);
+        }
+        
+        // Ajouter un résultat de question à l'affichage
+        function addQuestionResult(container, questionNum, similarity, score, maxScore) {
+            const questionResult = document.createElement('div');
+            questionResult.className = 'question-result';
+            
+            const questionHeader = document.createElement('div');
+            questionHeader.className = 'question-header';
+            
+            const questionTitle = document.createElement('div');
+            questionTitle.className = 'question-title';
+            questionTitle.textContent = `Question ${questionNum}`;
+            
+            const questionScore = document.createElement('div');
+            questionScore.className = 'question-score';
+            questionScore.textContent = `${score.toFixed(1)}/${maxScore}`;
+            
+            questionHeader.appendChild(questionTitle);
+            questionHeader.appendChild(questionScore);
+            
+            const progressBar = document.createElement('div');
+            progressBar.className = 'progress-bar';
+            
+            const progressFill = document.createElement('div');
+            progressFill.className = 'progress-fill';
+            progressFill.style.width = `${similarity * 100}%`;
+            
+            progressBar.appendChild(progressFill);
+            
+            const similarityText = document.createElement('div');
+            similarityText.style.marginTop = '5px';
+            similarityText.textContent = `Similarité avec la correction: ${(similarity * 100).toFixed(1)}%`;
+            
+            questionResult.appendChild(questionHeader);
+            questionResult.appendChild(progressBar);
+            questionResult.appendChild(similarityText);
+            
+            container.appendChild(questionResult);
+        }
+        
+        // Afficher les corrections (pour le professeur)
+        function showCorrections() {
+            const password = document.getElementById('teacherPassword').value;
+            
+            // Vérifier le mot de passe professeur
+            if (password !== 'PROFSTI2D2025') {
+                alert('Mot de passe incorrect. Accès réservé aux enseignants.');
+                return;
+            }
+            
+            const corrections = document.getElementsByClassName('correction');
+            for (let i = 0; i < corrections.length; i++) {
+                corrections[i].style.display = 'block';
+            }
+            document.getElementById('showCorrections').style.display = 'none';
+            document.getElementById('hideCorrections').style.display = 'inline-block';
+            document.getElementById('teacherPassword').value = '';
+        }
+        
+        // Masquer les corrections
+        function hideCorrections() {
+            const corrections = document.getElementsByClassName('correction');
+            for (let i = 0; i < corrections.length; i++) {
+                corrections[i].style.display = 'none';
+            }
+            document.getElementById('showCorrections').style.display = 'inline-block';
+            document.getElementById('hideCorrections').style.display = 'none';
+        }
+        
+        // Sauvegarder les résultats
+        function saveResults() {
+            const studentName = currentStudent;
+            const score = document.getElementById('finalScore').textContent;
+            const date = new Date().toLocaleString('fr-FR');
+            
+            alert(`Résultats sauvegardés pour ${studentName}: ${score}`);
+        }
+        
+        // Sauvegarder les résultats dans le stockage local
+        function saveResultsToStorage(score) {
+            const studentName = currentStudent;
+            const date = new Date().toLocaleString('fr-FR');
+            
+            const results = {
+                student: studentName,
+                score: score,
+                date: date,
+                answers: answers
+            };
+            
+            localStorage.setItem(`controlResults_${studentName}`, JSON.stringify(results));
+        }
+        
+        // Calculer la similarité entre deux textes (algorithme simplifié)
+        function calculateSimilarity(text1, text2) {
+            // Nettoyer les textes
+            const cleanText1 = text1.toLowerCase().replace(/[^\w\s]/g, '');
+            const cleanText2 = text2.toLowerCase().replace(/[^\w\s]/g, '');
+            
+            // Séparer en mots
+            const words1 = cleanText1.split(/\s+/).filter(word => word.length > 2);
+            const words2 = cleanText2.split(/\s+/).filter(word => word.length > 2);
+            
+            if (words1.length === 0 || words2.length === 0) {
+                return 0;
+            }
+            
+            // Compter les mots communs
+            let commonWords = 0;
+            for (const word of words1) {
+                if (words2.includes(word)) {
+                    commonWords++;
+                }
+            }
+            
+            // Calculer la similarité (nombre de mots communs / nombre total de mots uniques)
+            const totalUniqueWords = new Set([...words1, ...words2]).size;
+            return totalUniqueWords > 0 ? commonWords / totalUniqueWords : 0;
+        }
+        
+        // Démarrer le minuteur
+        function startTimer(duration) {
+            let timer = duration;
+            const timerElement = document.getElementById('timer');
+            timerElement.style.display = 'block';
+            
+            timerInterval = setInterval(function() {
+                const minutes = Math.floor(timer / 60);
+                const seconds = timer % 60;
+                
+                timerElement.textContent = `Temps: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = "Temps écoulé!";
+                    alert("Le temps est écoulé! Votre contrôle sera automatiquement validé.");
+                    validateControl();
+                }
+            }, 1000);
+        }
+        
+        // Sauvegarder les réponses
+        function saveAnswers() {
+            if (!currentStudent || isSubmitted) return;
+            
+            // Collecter toutes les réponses
+            answers = {
+                '1_1': document.getElementById('answer1_1').textContent,
+                '1_2': document.getElementById('answer1_2').textContent,
+                '2_1': document.getElementById('answer2_1').textContent,
+                '2_2': document.getElementById('answer2_2').textContent,
+                '3_1': document.getElementById('answer3_1').textContent,
+                '3_2': document.getElementById('answer3_2').textContent,
+                '4_1': document.getElementById('answer4_1').textContent,
+                '4_2': document.getElementById('answer4_2').textContent,
+                '5_1': document.getElementById('answer5_1').textContent,
+                '5_2': document.getElementById('answer5_2').textContent
+            };
+            
+            // Sauvegarder dans localStorage
+            localStorage.setItem(`controlAnswers_${currentStudent}`, JSON.stringify(answers));
+        }
+        
+        // Charger les réponses sauvegardées
+        function loadSavedAnswers() {
+            if (!currentStudent) return;
+            
+            const savedAnswers = localStorage.getItem(`controlAnswers_${currentStudent}`);
+            if (savedAnswers) {
+                answers = JSON.parse(savedAnswers);
+                
+                // Remplir les réponses
+                if (answers['1_1']) document.getElementById('answer1_1').textContent = answers['1_1'];
+                if (answers['1_2']) document.getElementById('answer1_2').textContent = answers['1_2'];
+                if (answers['2_1']) document.getElementById('answer2_1').textContent = answers['2_1'];
+                if (answers['2_2']) document.getElementById('answer2_2').textContent = answers['2_2'];
+                if (answers['3_1']) document.getElementById('answer3_1').textContent = answers['3_1'];
+                if (answers['3_2']) document.getElementById('answer3_2').textContent = answers['3_2'];
+                if (answers['4_1']) document.getElementById('answer4_1').textContent = answers['4_1'];
+                if (answers['4_2']) document.getElementById('answer4_2').textContent = answers['4_2'];
+                if (answers['5_1']) document.getElementById('answer5_1').textContent = answers['5_1'];
+                if (answers['5_2']) document.getElementById('answer5_2').textContent = answers['5_2'];
+            }
+        }
+        
+        // Afficher l'alerte de sécurité
+        function showSecurityAlert() {
+            const overlay = document.getElementById('securityOverlay');
+            overlay.style.display = 'flex';
+            
+            // Enregistrer l'incident
+            const incidents = JSON.parse(localStorage.getItem('securityIncidents') || '[]');
+            incidents.push({
+                student: currentStudent,
+                date: new Date().toLocaleString('fr-FR'),
+                type: 'Tentative de copie'
+            });
+            localStorage.setItem('securityIncidents', JSON.stringify(incidents));
+            
+            // Rediriger après 5 secondes
+            setTimeout(function() {
+                window.location.href = 'about:blank';
+            }, 5000);
+        }
+    </script>
+
+<!-- === DEBUT CODE SAUVEGARDE GOOGLE SHEETS AJOUTÉ AUTOMATIQUEMENT === -->
+<script>
+// Fonction pour envoyer les résultats à Google Sheets
+async function sendResultsToGoogleSheets(studentName, score, answers) {
+    const scriptURL = 'https://script.google.com/macros/s/HK96QQloXboBydgYMOUL/exec';
+    
+    const dataToSend = {
+        nomEleve: studentName,
+        classe: 'STI2D',
+        score: score,
+        reponses: answers,
+        date: new Date().toLocaleString('fr-FR'),
+        statut: 'Première tentative'
+    };
+    
+    try {
+        const response = await fetch(scriptURL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend)
+        });
+        
+        const result = await response.json();
+        
+        if (result.status === "success") {
+            console.log('✅ Résultats sauvegardés dans Google Sheets');
+            return true;
+        } else {
+            console.error('❌ Erreur de sauvegarde:', result.message);
+            return false;
+        }
+    } catch (error) {
+        console.error('❌ Erreur de connexion:', error);
+        return false;
+    }
+}
+
+// Remplacement de la fonction saveResults
+async function saveResults() {
+    const studentName = currentStudent;
+    const score = document.getElementById('finalScore').textContent;
+    const date = new Date().toLocaleString('fr-FR');
+    
+    // Envoyer vers Google Sheets
+    const success = await sendResultsToGoogleSheets(studentName, score, answers);
+    
+    if (success) {
+        alert('✅ Résultats sauvegardés dans la base de données Google Sheets');
+    } else {
+        alert('⚠️ Les résultats ont été sauvegardés localement mais pas dans la base centrale. Veuillez informer votre professeur.');
+    }
+}
+</script>
+<!-- === FIN CODE SAUVEGARDE GOOGLE SHEETS AJOUTÉ AUTOMATIQUEMENT === -->
+
+</body>
+</html>
